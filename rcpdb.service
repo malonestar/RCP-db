@@ -1,0 +1,23 @@
+[Unit]
+Description=RCPdb — recipe library API + UI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rcpdb
+Group=rcpdb
+WorkingDirectory=/opt/rcpdb
+EnvironmentFile=/etc/rcpdb/.env
+Environment=HOME=/srv/rcpdb
+ExecStart=/usr/local/bin/uv run --directory /opt/rcpdb uvicorn rcpdb.app:app --host 0.0.0.0 --port 8000 --log-level info
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/rcpdb /opt/rcpdb/.venv
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -14,9 +14,22 @@ class FetchResult:
     gz: bytes
 
 
-async def fetch_html(url: str, timeout: float = 10.0) -> FetchResult:
+# Many recipe sites block default User-Agents. Use a realistic browser UA so the
+# common allrecipes/seriouseats/etc. paths just work without per-site special cases.
+_UA = (
+    "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36"
+)
+_HEADERS = {
+    "User-Agent": _UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+async def fetch_html(url: str, timeout: float = 15.0) -> FetchResult:
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-        resp = await client.get(url, headers={"User-Agent": "RCPdb/0.1 (+homelab)"})
+        resp = await client.get(url, headers=_HEADERS)
         resp.raise_for_status()
         text = resp.text
     return FetchResult(url=str(resp.url), text=text, gz=gzip.compress(text.encode("utf-8")))
