@@ -6,7 +6,8 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from rcpdb.api import health
+from rcpdb.api import health, ingest, recipes, search, triggers
+from rcpdb.auth import AuthMiddleware
 from rcpdb.config import get_settings
 from rcpdb.db import apply_migrations, connect
 
@@ -32,8 +33,14 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
     app = FastAPI(title="RCPdb", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(AuthMiddleware, mode=settings.auth_mode)
     app.include_router(health.router)
+    app.include_router(ingest.router)
+    app.include_router(recipes.router)
+    app.include_router(search.router)
+    app.include_router(triggers.router)
     return app
 
 
