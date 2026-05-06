@@ -1,0 +1,45 @@
+[project]
+name = "rcpdb"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+    "recipe-scrapers>=15.0",
+    "ingredient-parser-nlp>=2.0",
+    "pillow>=10.4",
+    "anthropic>=0.40",
+    "pyyaml>=6.0",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "python-slugify>=8.0",
+]
+
+[project.scripts]
+rcpdb = "rcpdb.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "pytest-httpx>=0.30",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rcpdb"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

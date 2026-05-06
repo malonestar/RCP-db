@@ -1,0 +1,20 @@
+services:
+  rcpdb:
+    container_name: rcpdb
+    build: .
+    image: rcpdb:local
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      RCPDB_DATA_DIR: /data
+      RCPDB_AUTH_MODE: tailnet-or-lan
+      LOG_LEVEL: INFO
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
