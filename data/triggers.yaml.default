@@ -1,0 +1,34 @@
+defaults:
+  cooldown_seconds: 600
+
+triggers:
+  - id: pasta_search
+    match:
+      any_of:
+        - { type: search_term, value: pasta }
+        - { type: tag, value: pasta }
+    message: "IT'S NOT ABOUT THE PASTA!!!!"
+    audio: pasta.mp3
+    cooldown_seconds: 1200
+    fires_on: [search, recipe_view]
+
+  - id: dairy_blessing
+    match:
+      any_of:
+        - { type: tag, value: dairy-heavy }
+        - { type: search_term, in: [cheese, butter, cream, milk, yogurt, mascarpone, ricotta] }
+    message: "I wish you easy crapulence..."
+    audio: crapulence.mp3
+    fires_on: [search, recipe_view]
+
+  - id: cheese_tax
+    match: { type: ingredient, value: cheese }
+    message: "Don't forget to pay the cheese tax — Kofi & Mitch are watching."
+    image: kofi_mitch.png
+    audio: cheese_tax.mp3
+    fires_on: [recipe_view]
+
+  - id: kale_warning
+    match: { type: ingredient, value: kale }
+    message: "Remember: not the shitty kind."
+    fires_on: [recipe_view]

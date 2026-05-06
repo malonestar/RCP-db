@@ -1,0 +1,28 @@
+# Ingredients we assume the kitchen always has. Shopping lists segregate
+# these into a "you probably have these" section. Edit freely; reloaded on
+# next shopping-list generation. (Plan B — meal planning — uses this.)
+
+staples:
+  - salt
+  - pepper
+  - black pepper
+  - olive oil
+  - vegetable oil
+  - canola oil
+  - flour
+  - all-purpose flour
+  - sugar
+  - brown sugar
+  - garlic
+  - onion
+  - water
+  - butter
+  - eggs
+  - milk
+  - baking powder
+  - baking soda
+  - vanilla
+  - vanilla extract
+  - soy sauce
+  - vinegar
+  - white vinegar
