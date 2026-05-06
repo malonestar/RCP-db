@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import recipe_card %}
+{% block title %}RCPdb — home{% endblock %}
+{% block content %}
+<h1>// recipes</h1>
+
+<div class="form-row">
+  <form id="ingest-form" onsubmit="return ingestUrl(event)">
+    <label>paste a url to ingest:</label><br/>
+    <input type="url" name="url" id="ingest-url" required placeholder="https://..." style="width:60%" />
+    <button type="submit">[ ingest ]</button>
+  </form>
+  <p id="ingest-status" style="color:var(--fg-dim)"></p>
+</div>
+
+<div class="form-row">
+  <form action="/search" method="get">
+    <input type="text" name="q" placeholder="search recipes…" style="width:60%" />
+    <button type="submit">[ find ]</button>
+  </form>
+</div>
+
+{% if recent %}
+<h2>≈ recently added</h2>
+<div class="recipe-grid">
+  {% for r in recent %}{{ recipe_card(r) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if stale %}
+<h2>≈ haven't made in a while</h2>
+<div class="recipe-grid">
+  {% for r in stale %}{{ recipe_card(r) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if favs %}
+<h2>≈ favorites</h2>
+<div class="recipe-grid">
+  {% for r in favs %}{{ recipe_card(r) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if recipe_count == 0 %}
+<p style="color:var(--fg-dim);margin-top:32px">
+  no recipes yet. paste a url above, or
+  <a href="/recipe/new">add one manually</a>.
+</p>
+{% endif %}
+
+<script>
+async function ingestUrl(e) {
+  e.preventDefault();
+  const url = document.getElementById("ingest-url").value.trim();
+  const status = document.getElementById("ingest-status");
+  if (!url) return false;
+  status.textContent = "[ fetching + parsing... this may take 10–30s ]";
+  try {
+    const r = await fetch("/api/ingest", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url, source: "web" }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      status.textContent = "✗ " + (err.detail || r.statusText);
+      return false;
+    }
+    const data = await r.json();
+    location.href = data.url;
+  } catch (err) {
+    status.textContent = "✗ " + err.message;
+  }
+  return false;
+}
+</script>
+{% endblock %}

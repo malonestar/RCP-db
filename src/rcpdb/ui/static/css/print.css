@@ -1,0 +1,25 @@
+@media print {
+  body::before, body::after,
+  .marquee, .cmdbar, .timer-dock,
+  .statusbar { display: none !important; }
+  body {
+    background: white;
+    color: black;
+    font-family: Georgia, serif;
+    padding-bottom: 0;
+  }
+  .frame { border: none; max-width: none; padding: 0; }
+  .frame::before, .frame::after { display: none; }
+  .recipe-card { break-inside: avoid; }
+  .tag {
+    border: 1px solid black;
+    color: black;
+    filter: none;
+  }
+  a { color: black; text-decoration: underline; }
+  h1, h2, h3, h4 {
+    font-family: Georgia, serif;
+    text-shadow: none;
+    color: black;
+  }
+}

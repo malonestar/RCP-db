@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import recipe_card %}
+{% block title %}search — RCPdb{% endblock %}
+{% block content %}
+<h1>// search</h1>
+
+<div data-trigger-context='{"event":"search","q":"{{ q }}"}'></div>
+
+<form method="get">
+  <input type="text" name="q" value="{{ q }}" autofocus style="width:60%" />
+  <button type="submit">[ search ]</button>
+</form>
+
+<p style="color:var(--fg-dim)">
+  {% if q %}{{ results | length }} result(s) for "{{ q }}"{% else %}type a query above to search{% endif %}
+</p>
+
+<div class="recipe-grid">
+  {% for r in results %}{{ recipe_card(r) }}{% endfor %}
+</div>
+{% endblock %}

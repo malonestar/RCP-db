@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}settings — RCPdb{% endblock %}
+{% block content %}
+<h1>// settings</h1>
+
+<h2>theme</h2>
+<button onclick="setTheme('green')">[ green ]</button>
+<button onclick="setTheme('amber')">[ amber ]</button>
+<button onclick="setTheme('jessie')">[ jessie mode ]</button>
+
+<h2>audio</h2>
+<label><input type="checkbox" id="mute" /> mute easter-egg sounds</label>
+
+<h2>user attribution</h2>
+<p>currently: <strong>{{ user }}</strong></p>
+<a class="btn" href="/?as=kyle">[ as kyle ]</a>
+<a class="btn" href="/?as=jessie">[ as jessie ]</a>
+
+<h2>about</h2>
+<p style="color:var(--fg-dim)">
+RCPdb v0.1 — recipe library for kyle &amp; jessie.<br/>
+hosted on pi5-claude-bot · LAN-only via tailscale.<br/>
+type <code>?</code> in the command bar to see all commands.
+</p>
+
+<script>
+function setTheme(t) {
+  document.documentElement.dataset.theme = t === "green" ? "" : t;
+  if (t === "green") localStorage.removeItem("rcpdb_theme");
+  else localStorage.setItem("rcpdb_theme", t);
+}
+
+const muteEl = document.getElementById("mute");
+muteEl.checked = localStorage.getItem("rcpdb_muted") === "1";
+muteEl.addEventListener("change", () => {
+  localStorage.setItem("rcpdb_muted", muteEl.checked ? "1" : "0");
+});
+</script>
+{% endblock %}

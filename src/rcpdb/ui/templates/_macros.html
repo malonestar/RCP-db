@@ -1,0 +1,15 @@
+{% macro recipe_card(r) %}
+<a class="recipe-card" href="/recipe/{{ r.slug }}">
+  {% if r.hero_image_path %}
+    <img src="/data/{{ r.hero_image_path }}" loading="lazy" alt="" />
+  {% else %}
+    <div class="placeholder">[ no image ]</div>
+  {% endif %}
+  <h3>{{ r.title }}</h3>
+  <div class="summary">{{ r.ai_summary or "" }}</div>
+</a>
+{% endmacro %}
+
+{% macro tag_chip(name, category) %}
+<span class="tag {{ category }}">{{ name }}</span>
+{% endmacro %}

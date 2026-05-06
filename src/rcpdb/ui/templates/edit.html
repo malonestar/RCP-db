@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}edit {{ r.title }} — RCPdb{% endblock %}
+{% block content %}
+<h1>// edit: {{ r.title }}</h1>
+
+<form hx-patch="/api/recipes/{{ r.id }}"
+      hx-ext="json-enc"
+      hx-swap="none"
+      hx-on::after-request="if(event.detail.successful) location.href='/recipe/{{ r.slug }}'">
+  <div class="form-row">
+    <label>title</label><br/>
+    <input name="title" type="text" value="{{ r.title }}" style="width:80%" />
+  </div>
+
+  <div class="form-row">
+    <label>description</label><br/>
+    <textarea name="description" rows="3" style="width:80%">{{ r.description or '' }}</textarea>
+  </div>
+
+  <div class="form-row">
+    <label>servings</label>
+    <input name="servings" type="number" value="{{ r.servings or '' }}" min="1" style="width:80px" />
+  </div>
+
+  <div class="form-row">
+    <label><input type="checkbox" name="favorite" value="true" {% if r.favorite %}checked{% endif %} /> kyle favorite</label>
+    <br/>
+    <label><input type="checkbox" name="jessie_favorite" value="true" {% if r.jessie_favorite %}checked{% endif %} /> jessie favorite</label>
+  </div>
+
+  <div class="form-row">
+    <label>notes (markdown ok)</label><br/>
+    <textarea name="notes" rows="6" style="width:80%">{{ r.notes or '' }}</textarea>
+  </div>
+
+  <button type="submit">[ save ]</button>
+  <a class="btn" href="/recipe/{{ r.slug }}">[ cancel ]</a>
+</form>
+
+<script src="https://unpkg.com/htmx-ext-json-enc@2.0.2/json-enc.js"></script>
+<script>
+// htmx json-enc treats checkbox absence as missing — we want false. Patch checkbox values pre-submit.
+document.body.addEventListener("htmx:configRequest", (e) => {
+  if (e.detail.path !== "/api/recipes/{{ r.id }}") return;
+  const params = e.detail.parameters;
+  for (const cb of document.querySelectorAll('input[type="checkbox"]')) {
+    params[cb.name] = cb.checked;
+  }
+});
+</script>
+{% endblock %}

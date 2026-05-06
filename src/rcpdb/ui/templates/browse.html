@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import recipe_card %}
+{% block title %}browse — RCPdb{% endblock %}
+{% block content %}
+<h1>// browse</h1>
+
+<form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <select name="cuisine">
+    <option value="">cuisine: any</option>
+    {% for c in cuisines %}
+      <option value="{{ c }}" {% if c == filters.cuisine %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="course">
+    <option value="">course: any</option>
+    {% for c in courses %}
+      <option value="{{ c }}" {% if c == filters.course %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="dietary">
+    <option value="">dietary: any</option>
+    {% for d in dietaries %}
+      <option value="{{ d }}" {% if d == filters.dietary %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">[ filter ]</button>
+  <a class="btn" href="/browse">[ clear ]</a>
+</form>
+
+<p style="color:var(--fg-dim)">{{ results | length }} result(s)</p>
+
+<div class="recipe-grid">
+  {% for r in results %}{{ recipe_card(r) }}{% endfor %}
+</div>
+
+{% if not results %}
+<p style="color:var(--fg-dim)">no recipes match these filters. try widening or <a href="/">adding more recipes</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}RCPdb{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/theme.css" />
+  <link rel="stylesheet" href="/static/css/print.css" media="print" />
+  <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
+</head>
+<body>
+  <main class="frame">
+    <div class="statusbar">
+      <span>[RCPdb v0.1]</span>
+      <span>──</span>
+      <span>CONN: {{ conn_label | default("local") }}</span>
+      <span>──</span>
+      <span>USER: {{ user | default("kyle") }}</span>
+      <span>──</span>
+      <span>RECIPES: {{ recipe_count | default(0) }}</span>
+      <span>──</span>
+      <span class="pwr">⚡PWR</span>
+      <span style="margin-left:auto">
+        <a href="/">home</a> ·
+        <a href="/browse">browse</a> ·
+        <a href="/recipe/new">new</a> ·
+        <a href="/settings">settings</a>
+      </span>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="marquee-host"></div>
+  <div id="timer-dock" class="timer-dock"></div>
+
+  <div class="cmdbar">
+    <input id="cmd-input" type="text" placeholder="type a command, e.g. find pasta" autocomplete="off" />
+  </div>
+
+  <script>
+    // Apply persisted theme before paint to avoid FOUC
+    (function () {
+      var t = localStorage.getItem("rcpdb_theme");
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script src="/static/js/triggers.js" defer></script>
+  <script src="/static/js/command-bar.js" defer></script>
+  <script src="/static/js/jessie-mode.js" defer></script>
+  <script src="/static/js/timers.js" defer></script>
+</body>
+</html>
