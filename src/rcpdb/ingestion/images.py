@@ -1,24 +1,20 @@
-"""Download an image and produce JPG hero + WebP variants."""
+"""Download or accept an image and produce JPG hero + WebP variants."""
 from __future__ import annotations
 
 import io
 from pathlib import Path
 
 import httpx
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 WIDTHS = (200, 400, 800)
 
 
-async def download_and_resize(url: str, out_dir: Path, stem: str = "hero") -> dict[str, Path]:
+def _save_resized(img: Image.Image, out_dir: Path, stem: str) -> dict[str, Path]:
+    """Write JPG hero + full WebP + 200/400/800 WebP variants. Caller has already
+    EXIF-transposed and converted to RGB."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
-        resp = await client.get(url, headers={"User-Agent": "RCPdb/0.1"})
-        resp.raise_for_status()
-        data = resp.content
-
-    img = Image.open(io.BytesIO(data)).convert("RGB")
     paths: dict[str, Path] = {}
 
     jpg_path = out_dir / f"{stem}.jpg"
@@ -39,3 +35,36 @@ async def download_and_resize(url: str, out_dir: Path, stem: str = "hero") -> di
         paths[f"{stem}_{w}.webp"] = p
 
     return paths
+
+
+async def download_and_resize(url: str, out_dir: Path, stem: str = "hero") -> dict[str, Path]:
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+        resp = await client.get(url, headers={"User-Agent": "RCPdb/0.1"})
+        resp.raise_for_status()
+        data = resp.content
+
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    return _save_resized(img, out_dir, stem)
+
+
+def save_uploaded_hero(
+    image_bytes: bytes,
+    media_type: str,
+    out_dir: Path,
+    stem: str = "hero",
+) -> str:
+    """Save a user-uploaded image as the hero for a recipe. Returns the
+    relative-to-data-dir path string suitable for storage in
+    ``recipes.hero_image_path`` (e.g. ``images/<recipe_id>/hero.jpg``).
+
+    Always normalizes to a JPEG hero plus WebP variants, regardless of input
+    format — keeps the rendering path uniform.
+    """
+    img = Image.open(io.BytesIO(image_bytes))
+    img = ImageOps.exif_transpose(img)  # respect iPhone EXIF rotation
+    img = img.convert("RGB")
+    _save_resized(img, out_dir, stem)
+    # Path is rendered as /data/<this> by the FastAPI static mount; the
+    # data_dir-relative form is what gets stored on the row.
+    rel = Path("images") / out_dir.name / f"{stem}.jpg"
+    return str(rel).replace("\\", "/")

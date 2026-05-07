@@ -63,6 +63,8 @@
 
   /* component personality */
   --ing-bullet: "▸  ";
+  --page-title-prefix: "// ";
+  --section-prefix: "≈ ";
 }
 
 * { box-sizing: border-box; }
@@ -98,6 +100,9 @@ h1, h2, h3, h4 {
 h1 { font-size: 2.4rem; }
 h2 { font-size: 1.8rem; }
 h3 { font-size: 1.4rem; }
+
+h1.page-title::before { content: var(--page-title-prefix, ""); color: var(--accent); }
+h2.section::before { content: var(--section-prefix, ""); color: var(--accent); }
 
 p { margin: 0.6em 0; }
 
@@ -313,6 +318,19 @@ label {
   border-bottom: 1px dashed var(--line);
   margin: 24px 0;
 }
+
+/* System-info dl on /settings */
+.sysinfo {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 16px;
+  row-gap: 4px;
+  margin: 8px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+.sysinfo dt { color: var(--fg-dim); text-transform: lowercase; }
+.sysinfo dd { margin: 0; color: var(--fg); }
 
 /* Theme picker on /settings */
 .theme-picker {

@@ -24,6 +24,7 @@ async def post_ingest(payload: IngestPayload, request: Request) -> dict:
             db=db,
             images_dir=settings.images_dir,
             api_key=settings.anthropic_api_key,
+            nyt_cookie=settings.nyt_cookie,
         )
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"ingestion failed: {e}") from e

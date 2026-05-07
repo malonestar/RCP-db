@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}settings — RCPdb{% endblock %}
 {% block content %}
-<h1>// settings</h1>
+<h1 class="page-title">settings</h1>
 
 <h2>theme</h2>
 <p style="color:var(--fg-dim);font-size:0.9rem;margin-top:0">
@@ -68,10 +68,17 @@
 <a class="btn" href="/?as=kyle">[ as kyle ]</a>
 <a class="btn" href="/?as=jessie">[ as jessie ]</a>
 
+<h2>system</h2>
+<dl class="sysinfo">
+  <dt>version</dt><dd>RCPdb v0.1</dd>
+  <dt>connection</dt><dd>{{ conn_label | default("local") }}</dd>
+  <dt>host</dt><dd>pi5-claude-bot</dd>
+  <dt>access</dt><dd>LAN + tailscale, no public exposure</dd>
+</dl>
+
 <h2>about</h2>
 <p style="color:var(--fg-dim)">
-RCPdb v0.1 — recipe library for kyle &amp; jessie.<br/>
-hosted on pi5-claude-bot · LAN-only via tailscale.<br/>
+recipe library for kyle &amp; jessie.<br/>
 type <code>?</code> in the command bar to see all commands.
 </p>
 

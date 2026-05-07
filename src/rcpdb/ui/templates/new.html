@@ -1,8 +1,29 @@
 {% extends "base.html" %}
 {% block title %}new recipe — RCPdb{% endblock %}
 {% block content %}
-<h1>// new recipe</h1>
-<p style="color:var(--fg-dim)">manual entry — for cookbooks, scribbled cards, grandma's recipes.</p>
+<h1 class="page-title">new recipe</h1>
+
+<section id="from-photo" style="margin-bottom:32px;padding:16px;border:1px dashed var(--fg-dim)">
+  <h2 class="section">from a photo</h2>
+  <p style="color:var(--fg-dim);margin-top:0">
+    upload a photo — cookbook page, screenshot, handwritten card. claude reads it
+    and fills everything in. ~10–15s.
+  </p>
+  <form id="photo-form" enctype="multipart/form-data" onsubmit="return ingestPhoto(event)">
+    <div class="form-row">
+      <input type="file" name="image" id="photo-file" accept="image/jpeg,image/png,image/webp" required />
+    </div>
+    <div class="form-row">
+      <label>caption (optional — source, context):</label><br/>
+      <input type="text" name="caption" id="photo-caption" placeholder="from grandma's recipe box" style="width:60%" />
+    </div>
+    <button type="submit">[ extract from photo ]</button>
+    <p id="photo-status" style="color:var(--fg-dim);margin-top:8px"></p>
+  </form>
+</section>
+
+<h2 class="section">manual entry</h2>
+<p style="color:var(--fg-dim);margin-top:0">type it in by hand.</p>
 
 <form action="/recipe/new/save" method="post">
   <div class="form-row">
@@ -30,4 +51,31 @@
   <button type="submit">[ save ]</button>
   <a class="btn" href="/">[ cancel ]</a>
 </form>
+
+<script>
+async function ingestPhoto(e) {
+  e.preventDefault();
+  const file = document.getElementById("photo-file").files[0];
+  const caption = document.getElementById("photo-caption").value.trim();
+  const status = document.getElementById("photo-status");
+  if (!file) return false;
+  status.textContent = "[ extracting via claude vision... ~10–15s ]";
+  const fd = new FormData();
+  fd.append("image", file);
+  if (caption) fd.append("caption", caption);
+  try {
+    const r = await fetch("/api/ingest-image", { method: "POST", body: fd });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      status.textContent = "✗ " + (err.detail || r.statusText);
+      return false;
+    }
+    const data = await r.json();
+    location.href = data.url;
+  } catch (err) {
+    status.textContent = "✗ " + err.message;
+  }
+  return false;
+}
+</script>
 {% endblock %}

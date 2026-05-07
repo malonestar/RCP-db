@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     log_level: str = "INFO"
 
+    # Logged-in NYT Cooking session, formatted as "name1=val1; name2=val2; ...".
+    # Required to bypass Cloudflare on cooking.nytimes.com. Empty = no auth,
+    # NYT URLs will continue to 403. See spec doc for capture recipe.
+    nyt_cookie: str = ""
+
     @property
     def db_path(self) -> Path:
         return self.data_dir / "rcpdb.sqlite"

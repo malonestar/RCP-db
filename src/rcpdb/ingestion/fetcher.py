@@ -27,9 +27,16 @@ _HEADERS = {
 }
 
 
-async def fetch_html(url: str, timeout: float = 15.0) -> FetchResult:
+async def fetch_html(
+    url: str,
+    timeout: float = 15.0,
+    cookie: str | None = None,
+) -> FetchResult:
+    headers = dict(_HEADERS)
+    if cookie:
+        headers["Cookie"] = cookie
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-        resp = await client.get(url, headers=_HEADERS)
+        resp = await client.get(url, headers=headers)
         resp.raise_for_status()
         text = resp.text
     return FetchResult(url=str(resp.url), text=text, gz=gzip.compress(text.encode("utf-8")))
