@@ -1,0 +1,217 @@
+/* Synthwave Overdrive — toned per HA dashboard reference, with neon green tertiary */
+
+[data-theme="synthwave"] {
+  --bg: #0a0612;
+  --bg-panel: rgba(20, 12, 32, 0.55);
+  --fg: #ffffff;
+  --fg-dim: #a99fc1;
+  --fg-muted: #6b6485;
+  --accent: #ff3dca;        /* magenta — labels / active borders */
+  --accent-2: #7ec7ff;      /* cyan — links */
+  --accent-3: #5eff9c;      /* neon green — go / timer-running / success */
+  --danger: #ff5577;
+  --line: rgba(255, 255, 255, 0.08);
+  --hairline: rgba(255, 255, 255, 0.04);
+
+  --tag-cuisine: #ff3dca;
+  --tag-dietary: #5eff9c;
+  --tag-allergen: #ff5577;
+  --tag-mood: #c084fc;
+  --tag-course: #7ec7ff;
+  --tag-custom: #a99fc1;
+
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "Inter", system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+  --display-glow: none;
+  --body-weight: 400;
+
+  --radius: 6px;
+  --shadow: 0 0 24px rgba(255, 61, 202, 0.25);
+
+  --ing-bullet: "";
+}
+
+/* Body — corner radial bloom */
+[data-theme="synthwave"] body {
+  background:
+    radial-gradient(at 90% 100%, rgba(255, 61, 202, 0.12), transparent 55%),
+    radial-gradient(at 10% 0%, rgba(126, 199, 255, 0.06), transparent 50%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-theme="synthwave"] .frame {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(20, 12, 32, 0.35);
+  backdrop-filter: blur(2px);
+  border-radius: var(--radius);
+}
+
+[data-theme="synthwave"] .statusbar {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--fg-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom-color: var(--line);
+}
+[data-theme="synthwave"] .statusbar .pwr { color: var(--accent-3); text-shadow: 0 0 6px rgba(94,255,156,0.6); }
+
+/* Headings — clean white sans, label color for h2 */
+[data-theme="synthwave"] h1 { font-weight: 700; }
+[data-theme="synthwave"] h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+[data-theme="synthwave"] h2::before {
+  content: "// ";
+  color: var(--accent);
+}
+
+/* Links — cyan */
+[data-theme="synthwave"] a { color: var(--accent-2); text-decoration: none; }
+[data-theme="synthwave"] a:hover { color: var(--accent); text-shadow: 0 0 8px rgba(255, 61, 202, 0.5); }
+
+/* Ingredient list — bordered chip rows with right-aligned cyan quantity */
+[data-theme="synthwave"] .recipe-view aside ul {
+  list-style: none;
+  padding-left: 0;
+}
+[data-theme="synthwave"] .recipe-view aside li {
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+/* Marquee — magenta-glow toast pinned top-center, cyan border */
+[data-theme="synthwave"] .marquee {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  background: rgba(20, 12, 32, 0.92);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: none;
+  padding: 12px 22px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 0 24px rgba(255, 61, 202, 0.45), 0 0 0 1px rgba(126, 199, 255, 0.2);
+  max-width: 540px;
+  text-align: center;
+  animation: synth-fade 240ms ease-out;
+}
+@keyframes synth-fade {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Timer dock — bg-panel chips, neon green when running, magenta-glow when done */
+[data-theme="synthwave"] .timer-dock .timer {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--accent-3);
+  text-shadow: 0 0 6px rgba(94, 255, 156, 0.45);
+  border-radius: var(--radius);
+  backdrop-filter: blur(2px);
+}
+[data-theme="synthwave"] .timer-dock .timer.done {
+  color: var(--accent);
+  border-color: var(--accent);
+  text-shadow: 0 0 8px rgba(255, 61, 202, 0.6);
+  box-shadow: 0 0 18px rgba(255, 61, 202, 0.4);
+}
+
+/* Command bar — panel bg, magenta caret */
+[data-theme="synthwave"] .cmdbar {
+  background: rgba(10, 6, 18, 0.95);
+  border-top: 1px solid var(--accent);
+  font-family: var(--font-display);
+  box-shadow: 0 -8px 24px rgba(255, 61, 202, 0.15);
+}
+[data-theme="synthwave"] .cmdbar::before {
+  content: "▶";
+  margin-right: 10px;
+  color: var(--accent);
+}
+[data-theme="synthwave"] .cmdbar input {
+  font-family: var(--font-display);
+  caret-color: var(--accent);
+  color: var(--fg);
+}
+[data-theme="synthwave"] .cmdbar input::placeholder { color: var(--accent-2); opacity: 0.6; }
+
+/* Tags — flat bordered, no glow */
+[data-theme="synthwave"] .tag {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--bg-panel);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Recipe cards — magenta-glow on hover */
+[data-theme="synthwave"] .recipe-card {
+  background: var(--bg-panel);
+  border-color: var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(2px);
+}
+[data-theme="synthwave"] .recipe-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 61, 202, 0.2), 0 0 24px rgba(255, 61, 202, 0.35);
+}
+
+/* Buttons */
+[data-theme="synthwave"] button,
+[data-theme="synthwave"] .btn {
+  background: var(--bg-panel);
+  border-color: var(--accent);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius);
+}
+[data-theme="synthwave"] button:hover,
+[data-theme="synthwave"] .btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 18px rgba(255, 61, 202, 0.4);
+}
+
+/* Inputs */
+[data-theme="synthwave"] input[type="text"],
+[data-theme="synthwave"] input[type="url"],
+[data-theme="synthwave"] input[type="number"],
+[data-theme="synthwave"] textarea,
+[data-theme="synthwave"] select {
+  background: var(--bg-panel);
+  border-color: var(--line);
+  font-family: var(--font-display);
+  color: var(--fg);
+}
+[data-theme="synthwave"] input:focus,
+[data-theme="synthwave"] textarea:focus,
+[data-theme="synthwave"] select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}

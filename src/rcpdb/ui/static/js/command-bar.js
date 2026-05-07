@@ -1,5 +1,5 @@
 // command-bar.js — bottom-of-screen power-user input
-// Commands: add <url>, find <q>, search <q>, cook <slug>, jessie | 6969, ?, help, sudo, coffee, kofi, mitch
+// Commands: add <url>, find <q>, search <q>, cook <slug>, theme [name], ?, help, sudo, coffee, kofi, mitch
 (() => {
   const input = document.getElementById("cmd-input");
   if (!input) return;
@@ -9,7 +9,8 @@
     "  add <url>      — ingest a recipe by URL\n" +
     "  find <query>   — search recipes\n" +
     "  cook <slug>    — mark a recipe as cooked\n" +
-    "  6969 / jessie  — toggle Jessie Mode\n" +
+    "  theme <name>   — switch theme (crt|cookbook|synthwave|jessie|newsprint)\n" +
+    "  theme          — cycle to the next theme\n" +
     "  ?              — this help";
 
   function go(cmd) {
@@ -19,11 +20,24 @@
 
     if (lc === "?" || lc === "help") { alert(HELP); return; }
 
-    // Easter eggs
-    if (lc === "jessie" || lc === "6969") {
-      window.dispatchEvent(new CustomEvent("rcpdb:jessie-toggle"));
+    // Theme switcher
+    if (lc === "theme") {
+      if (window.RCPDB && window.RCPDB.cycleTheme) window.RCPDB.cycleTheme();
       return;
     }
+    if (lc.startsWith("theme ")) {
+      const name = trimmed.slice(6).trim().toLowerCase();
+      if (name === "?" || name === "list") {
+        alert("themes: " + ((window.RCPDB && window.RCPDB.THEMES) || []).join(", "));
+        return;
+      }
+      if (window.RCPDB && window.RCPDB.setTheme) {
+        const ok = window.RCPDB.setTheme(name);
+        if (!ok) alert("unknown theme: " + name + "\nthemes: " + ((window.RCPDB && window.RCPDB.THEMES) || []).join(", "));
+      }
+      return;
+    }
+
     if (lc === "sudo") { alert("nice try, kyle."); return; }
     if (lc === "coffee") {
       alert(

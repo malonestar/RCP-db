@@ -1,0 +1,118 @@
+/* CRT — low-life high-tech (default theme) */
+
+[data-theme="crt"] {
+  --bg: #0a0e0a;
+  --bg-panel: rgba(51, 255, 102, 0.02);
+  --fg: #33ff66;
+  --fg-dim: #1f9b3d;
+  --fg-muted: #126626;
+  --accent: #ffb000;
+  --accent-2: #66ffe0;
+  --danger: #ff4d4d;
+  --line: #1a4023;
+  --hairline: #1a4023;
+
+  --tag-cuisine: #33ff66;
+  --tag-dietary: #66ffe0;
+  --tag-allergen: #ff4d4d;
+  --tag-mood: #ff66c4;
+  --tag-course: #ffb000;
+  --tag-custom: #1f9b3d;
+
+  --font-display: "VT323", monospace;
+  --font-body: "IBM Plex Mono", monospace;
+  --font-mono: "IBM Plex Mono", monospace;
+  --display-weight: 400;
+  --display-tracking: 1px;
+  --display-glow: 0 0 8px rgba(51, 255, 102, 0.4);
+  --body-weight: 400;
+
+  --radius: 0;
+  --shadow: 0 0 12px rgba(51, 255, 102, 0.4);
+
+  --ing-bullet: "▸  ";
+}
+
+/* Amber sub-palette (data-palette="amber" on top of CRT) — preserves the
+   original easter-egg amber CRT look. */
+[data-theme="crt"][data-palette="amber"] {
+  --bg: #100a00;
+  --fg: #ffb000;
+  --fg-dim: #a16f00;
+  --accent: #ffd966;
+  --line: #3a2a00;
+  --display-glow: 0 0 8px rgba(255, 176, 0, 0.4);
+  --shadow: 0 0 12px rgba(255, 176, 0, 0.4);
+}
+
+/* CRT-specific decoration */
+[data-theme="crt"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+[data-theme="crt"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(51, 255, 102, 0.02);
+  animation: crt-flicker 8s infinite;
+  z-index: 9998;
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 0.97; }
+  48% { opacity: 1; }
+}
+
+/* Frame corner glyphs */
+[data-theme="crt"] .frame {
+  border-color: var(--fg-dim);
+}
+[data-theme="crt"] .frame::before,
+[data-theme="crt"] .frame::after {
+  position: absolute;
+  font-family: "VT323", monospace;
+  color: var(--fg);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+[data-theme="crt"] .frame::before { content: "╔"; top: -10px; left: -1px; }
+[data-theme="crt"] .frame::after { content: "╝"; bottom: -16px; right: -1px; }
+
+/* Tag glow */
+[data-theme="crt"] .tag {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+/* Command bar prompt */
+[data-theme="crt"] .cmdbar::before {
+  content: ">";
+  margin-right: 8px;
+  color: var(--fg-dim);
+}
+
+/* Timer dock glow */
+[data-theme="crt"] .timer-dock .timer {
+  box-shadow: 0 0 8px rgba(51, 255, 102, 0.3);
+}
+[data-theme="crt"] .timer-dock .timer.done {
+  animation: crt-pulse 1s infinite;
+}
+@keyframes crt-pulse {
+  0%, 100% { box-shadow: 0 0 8px var(--accent); }
+  50% { box-shadow: 0 0 18px var(--accent); }
+}

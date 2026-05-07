@@ -1,0 +1,262 @@
+/* Jessie v2 — functional / clean / familiar, but designed (Linear/Notion-coded) */
+
+[data-theme="jessie"] {
+  --bg: #ffffff;
+  --bg-panel: #fbfbfc;
+  --fg: #0a0a0a;
+  --fg-dim: #6b7280;
+  --fg-muted: #9ca3af;
+  --accent: #4f46e5;        /* indigo */
+  --accent-2: #6366f1;
+  --danger: #e11d48;
+  --line: #e4e4e7;
+  --hairline: #eef0f2;
+
+  --tag-cuisine: #4f46e5;
+  --tag-dietary: #059669;
+  --tag-allergen: #e11d48;
+  --tag-mood: #c026d3;
+  --tag-course: #ea580c;
+  --tag-custom: #6b7280;
+
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "Inter", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  --display-glow: none;
+  --body-weight: 500;
+
+  --radius: 8px;
+  --radius-pill: 6px;
+  --shadow: 0 4px 16px rgba(15, 15, 30, 0.06);
+
+  --ing-bullet: "";
+}
+
+/* Body — dot-grid texture + corner indigo wash */
+[data-theme="jessie"] body {
+  background:
+    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.06), transparent 50%),
+    radial-gradient(at 0% 100%, rgba(244, 63, 94, 0.03), transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+  position: relative;
+}
+[data-theme="jessie"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 4px 4px;
+  z-index: 0;
+}
+
+[data-theme="jessie"] .frame {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="jessie"] .statusbar {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-bottom-color: var(--hairline);
+}
+[data-theme="jessie"] .statusbar .pwr { color: var(--accent); }
+
+/* Headings — Bricolage with gradient-clipped indigo→black title */
+[data-theme="jessie"] h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #0a0a0a 0%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="jessie"] h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+}
+[data-theme="jessie"] h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+}
+
+/* Links — indigo, no underline, with subtle hover */
+[data-theme="jessie"] a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+[data-theme="jessie"] a:hover { color: var(--fg); }
+
+/* Ingredient list — chip rows with right-aligned indigo quantity from raw_text */
+[data-theme="jessie"] .recipe-view aside ul {
+  list-style: none;
+  padding-left: 0;
+}
+[data-theme="jessie"] .recipe-view aside li {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+/* Marquee — Linear-style toast bottom-right */
+[data-theme="jessie"] .marquee {
+  position: fixed;
+  top: auto;
+  bottom: 64px;
+  right: 18px;
+  left: auto;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(15, 15, 30, 0.12), 0 0 0 1px rgba(79, 70, 229, 0.06);
+  max-width: 380px;
+  animation: jessie-toast-in 220ms cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes jessie-toast-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Timer dock — Linear-card chip */
+[data-theme="jessie"] .timer-dock .timer {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+[data-theme="jessie"] .timer-dock .timer.done {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 18px rgba(79, 70, 229, 0.18);
+}
+
+/* Command bar — indigo focus ring, indigo caret */
+[data-theme="jessie"] .cmdbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-body);
+  backdrop-filter: blur(8px);
+}
+[data-theme="jessie"] .cmdbar::before {
+  content: "⌘";
+  margin-right: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+[data-theme="jessie"] .cmdbar input {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  caret-color: var(--accent);
+  color: var(--fg);
+}
+[data-theme="jessie"] .cmdbar input::placeholder {
+  color: var(--fg-dim);
+}
+
+/* Tags */
+[data-theme="jessie"] .tag {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--bg-panel);
+  border-radius: var(--radius-pill);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Recipe cards */
+[data-theme="jessie"] .recipe-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+[data-theme="jessie"] .recipe-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.15), 0 8px 24px rgba(15, 15, 30, 0.08);
+}
+[data-theme="jessie"] .recipe-card h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons — indigo border, white→indigo fill on hover */
+[data-theme="jessie"] button,
+[data-theme="jessie"] .btn {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  padding: 7px 14px;
+  box-shadow: 0 1px 2px rgba(15, 15, 30, 0.04);
+}
+[data-theme="jessie"] button:hover,
+[data-theme="jessie"] .btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+/* Inputs — clean, indigo focus ring */
+[data-theme="jessie"] input[type="text"],
+[data-theme="jessie"] input[type="url"],
+[data-theme="jessie"] input[type="number"],
+[data-theme="jessie"] textarea,
+[data-theme="jessie"] select {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-family: var(--font-body);
+  color: var(--fg);
+  border-radius: var(--radius);
+}
+[data-theme="jessie"] input:focus,
+[data-theme="jessie"] textarea:focus,
+[data-theme="jessie"] select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}

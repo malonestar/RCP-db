@@ -4,7 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}RCPdb{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Playfair+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Caveat:wght@500&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/static/css/theme.css" />
+  <link id="theme-link" rel="stylesheet" href="/static/css/themes/crt.css" />
+  <script>
+    // Pre-paint: read persisted theme, set data-theme, rewrite theme-link href
+    // before the browser begins fetching it. Avoids FOUC for non-default themes.
+    (function () {
+      try {
+        var t = localStorage.getItem("rcpdb_theme") || "crt";
+        document.documentElement.dataset.theme = t;
+        if (t !== "crt") {
+          var link = document.getElementById("theme-link");
+          if (link) link.setAttribute("href", "/static/css/themes/" + t + ".css");
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
   <link rel="stylesheet" href="/static/css/print.css" media="print" />
   <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
 </head>
@@ -37,16 +57,9 @@
     <input id="cmd-input" type="text" placeholder="type a command, e.g. find pasta" autocomplete="off" />
   </div>
 
-  <script>
-    // Apply persisted theme before paint to avoid FOUC
-    (function () {
-      var t = localStorage.getItem("rcpdb_theme");
-      if (t) document.documentElement.dataset.theme = t;
-    })();
-  </script>
+  <script src="/static/js/theme-switcher.js" defer></script>
   <script src="/static/js/triggers.js" defer></script>
   <script src="/static/js/command-bar.js" defer></script>
-  <script src="/static/js/jessie-mode.js" defer></script>
   <script src="/static/js/timers.js" defer></script>
 </body>
 </html>

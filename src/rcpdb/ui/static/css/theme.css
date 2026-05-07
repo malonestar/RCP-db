@@ -1,4 +1,6 @@
-/* RCPdb CRT theme — low-life high-tech */
+/* RCPdb base — tokens + theme-agnostic structural CSS.
+   Per-theme files in /static/css/themes/ override these tokens and may add
+   component-specific overrides for marquee, timer dock, command bar, etc. */
 
 @font-face {
   font-family: "VT323";
@@ -19,36 +21,48 @@
 }
 
 :root {
+  /* palette — neutral defaults; every theme overrides */
   --bg: #0a0e0a;
-  --fg: #33ff66;
-  --fg-dim: #1f9b3d;
+  --bg-panel: rgba(255, 255, 255, 0.02);
+  --fg: #e7e7e7;
+  --fg-dim: #9a9a9a;
+  --fg-muted: #6b6b6b;
   --accent: #ffb000;
+  --accent-2: #66ffe0;
   --danger: #ff4d4d;
-  --cyan: #66ffe0;
-  --magenta: #ff66c4;
-  --line: #1a4023;
-  --tag-cuisine: #33ff66;
-  --tag-dietary: #66ffe0;
-  --tag-allergen: #ff4d4d;
+  --line: #2a2a2a;
+  --hairline: #2a2a2a;
+
+  --tag-cuisine: var(--accent);
+  --tag-dietary: var(--accent-2);
+  --tag-allergen: var(--danger);
   --tag-mood: #ff66c4;
-  --tag-course: #ffb000;
-  --tag-custom: #1f9b3d;
-}
+  --tag-course: var(--accent);
+  --tag-custom: var(--fg-dim);
 
-[data-theme="amber"] {
-  --bg: #100a00;
-  --fg: #ffb000;
-  --fg-dim: #a16f00;
-  --accent: #ffd966;
-  --line: #3a2a00;
-}
+  /* type */
+  --font-display: "IBM Plex Mono", monospace;
+  --font-body: "IBM Plex Mono", monospace;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-script: inherit;
+  --display-weight: 400;
+  --display-tracking: normal;
+  --display-transform: none;
+  --display-glow: none;
+  --body-weight: 400;
 
-[data-theme="jessie"] {
-  --bg: #170a14;
-  --fg: #ff66c4;
-  --fg-dim: #b8418a;
-  --accent: #66ffe0;
-  --line: #4a1f3c;
+  /* shape */
+  --radius: 0;
+  --radius-pill: 999px;
+  --border-w: 1px;
+  --shadow: none;
+
+  /* texture (used by themes that need them) */
+  --bg-texture: none;
+  --bg-decoration: none;
+
+  /* component personality */
+  --ing-bullet: "▸  ";
 }
 
 * { box-sizing: border-box; }
@@ -58,45 +72,12 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-body);
+  font-weight: var(--body-weight);
   font-size: 16px;
   line-height: 1.5;
   min-height: 100vh;
   padding-bottom: 50px; /* room for command bar */
-}
-
-body::before {
-  /* Scanline overlay */
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(0, 0, 0, 0.18) 3px,
-    rgba(0, 0, 0, 0.18) 4px
-  );
-  z-index: 9999;
-  mix-blend-mode: multiply;
-}
-
-body::after {
-  /* Subtle flicker */
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: rgba(51, 255, 102, 0.02);
-  animation: rcpdb-flicker 8s infinite;
-  z-index: 9998;
-}
-
-@keyframes rcpdb-flicker {
-  0%, 100% { opacity: 1; }
-  47% { opacity: 0.97; }
-  48% { opacity: 1; }
 }
 
 a {
@@ -107,21 +88,16 @@ a {
 a:hover { color: var(--accent); }
 
 h1, h2, h3, h4 {
-  font-family: "VT323", monospace;
-  letter-spacing: 1px;
-  text-shadow: 0 0 8px rgba(51, 255, 102, 0.4);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-transform);
+  text-shadow: var(--display-glow);
   margin-top: 0.6em;
 }
 h1 { font-size: 2.4rem; }
 h2 { font-size: 1.8rem; }
 h3 { font-size: 1.4rem; }
-
-[data-theme="amber"] h1, [data-theme="amber"] h2, [data-theme="amber"] h3, [data-theme="amber"] h4 {
-  text-shadow: 0 0 8px rgba(255, 176, 0, 0.4);
-}
-[data-theme="jessie"] h1, [data-theme="jessie"] h2, [data-theme="jessie"] h3, [data-theme="jessie"] h4 {
-  text-shadow: 0 0 8px rgba(255, 102, 196, 0.4);
-}
 
 p { margin: 0.6em 0; }
 
@@ -129,23 +105,14 @@ p { margin: 0.6em 0; }
   max-width: 1100px;
   margin: 24px auto;
   padding: 16px 24px;
-  border: 1px solid var(--fg-dim);
+  border: var(--border-w) solid var(--line);
   position: relative;
 }
-.frame::before, .frame::after {
-  position: absolute;
-  font-family: "VT323", monospace;
-  color: var(--fg);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.frame::before { content: "╔"; top: -10px; left: -1px; }
-.frame::after { content: "╝"; bottom: -16px; right: -1px; }
 
 .statusbar {
   display: flex;
   gap: 12px;
-  font-family: "VT323", monospace;
+  font-family: var(--font-display);
   font-size: 1.05rem;
   color: var(--fg-dim);
   border-bottom: 1px solid var(--line);
@@ -163,15 +130,10 @@ p { margin: 0.6em 0; }
   background: var(--bg);
   border-top: 1px solid var(--fg-dim);
   padding: 6px 16px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   z-index: 100;
   display: flex;
   align-items: center;
-}
-.cmdbar::before {
-  content: ">";
-  margin-right: 8px;
-  color: var(--fg-dim);
 }
 .cmdbar input {
   background: transparent;
@@ -189,11 +151,10 @@ p { margin: 0.6em 0; }
   padding: 2px 8px;
   margin: 2px 4px 2px 0;
   border: 1px solid currentColor;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.85rem;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   text-transform: lowercase;
-  filter: drop-shadow(0 0 3px currentColor);
 }
 .tag.cuisine { color: var(--tag-cuisine); }
 .tag.dietary { color: var(--tag-dietary); }
@@ -210,16 +171,17 @@ p { margin: 0.6em 0; }
 }
 .recipe-card {
   display: block;
-  border: 1px solid var(--fg-dim);
+  border: 1px solid var(--line);
   padding: 12px;
-  background: rgba(51, 255, 102, 0.02);
+  background: var(--bg-panel);
   transition: transform 200ms, box-shadow 200ms;
   text-decoration: none;
   color: var(--fg);
+  border-radius: var(--radius);
 }
 .recipe-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 12px rgba(51, 255, 102, 0.4);
+  box-shadow: var(--shadow);
 }
 .recipe-card img {
   width: 100%;
@@ -234,7 +196,7 @@ p { margin: 0.6em 0; }
   display: grid;
   place-items: center;
   color: var(--fg-dim);
-  font-family: "VT323", monospace;
+  font-family: var(--font-display);
   font-size: 1.4rem;
 }
 .recipe-card h3 { margin: 8px 0 4px; }
@@ -260,7 +222,7 @@ p { margin: 0.6em 0; }
   }
 }
 .recipe-view aside ul {
-  list-style: "▸  ";
+  list-style: var(--ing-bullet);
   padding-left: 18px;
 }
 .recipe-view ol li { margin-bottom: 12px; }
@@ -271,7 +233,7 @@ p { margin: 0.6em 0; }
   background: var(--accent);
   color: var(--bg);
   padding: 6px 12px;
-  font-family: "VT323", monospace;
+  font-family: var(--font-display);
   font-size: 1.4rem;
   z-index: 1000;
   text-align: center;
@@ -296,27 +258,23 @@ p { margin: 0.6em 0; }
   background: var(--bg);
   border: 1px solid var(--fg);
   padding: 6px 10px;
-  font-family: "VT323", monospace;
+  font-family: var(--font-display);
   font-size: 1.2rem;
   min-width: 140px;
-  box-shadow: 0 0 8px rgba(51, 255, 102, 0.3);
+  border-radius: var(--radius);
 }
 .timer-dock .timer.done {
   color: var(--accent);
   border-color: var(--accent);
-  animation: rcpdb-pulse 1s infinite;
-}
-@keyframes rcpdb-pulse {
-  0%, 100% { box-shadow: 0 0 8px var(--accent); }
-  50% { box-shadow: 0 0 18px var(--accent); }
 }
 
 input[type="text"], input[type="url"], input[type="number"], textarea, select {
-  background: rgba(51, 255, 102, 0.05);
+  background: var(--bg-panel);
   border: 1px solid var(--fg-dim);
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   padding: 6px 10px;
+  border-radius: var(--radius);
 }
 input:focus, textarea:focus, select:focus {
   outline: 1px solid var(--fg);
@@ -327,7 +285,7 @@ button, .btn {
   background: transparent;
   border: 1px solid var(--fg);
   color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.95rem;
   padding: 6px 14px;
   cursor: pointer;
@@ -335,6 +293,7 @@ button, .btn {
   letter-spacing: 1px;
   text-decoration: none;
   display: inline-block;
+  border-radius: var(--radius);
 }
 button:hover, .btn:hover {
   background: var(--fg);
@@ -353,4 +312,46 @@ label {
 .divider {
   border-bottom: 1px dashed var(--line);
   margin: 24px 0;
+}
+
+/* Theme picker on /settings */
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+.theme-picker .theme-card {
+  border: 1px solid var(--line);
+  padding: 10px;
+  cursor: pointer;
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  transition: transform 150ms, box-shadow 150ms;
+}
+.theme-picker .theme-card:hover { transform: translateY(-2px); }
+.theme-picker .theme-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-picker .swatch {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.theme-picker .swatch span {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(0,0,0,.1);
+}
+.theme-picker .name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-transform: lowercase;
+}
+.theme-picker .vibe {
+  font-size: 0.8rem;
+  color: var(--fg-dim);
+  margin-top: 2px;
 }

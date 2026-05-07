@@ -1,0 +1,271 @@
+/* Newsprint — editorial / broadsheet */
+
+[data-theme="newsprint"] {
+  --bg: #f5f3ec;
+  --bg-panel: rgba(255, 253, 246, 0.6);
+  --fg: #111111;
+  --fg-dim: #4b5563;
+  --fg-muted: #6b7280;
+  --accent: #b91c1c;        /* press red */
+  --accent-2: #1f2937;
+  --danger: #b91c1c;
+  --line: #111111;
+  --hairline: #d6d3c8;
+
+  --tag-cuisine: #b91c1c;
+  --tag-dietary: #1f5f3a;
+  --tag-allergen: #b91c1c;
+  --tag-mood: #5b21b6;
+  --tag-course: #92400e;
+  --tag-custom: #4b5563;
+
+  --font-display: "Oswald", Impact, sans-serif;
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-mono: "Source Serif 4", Georgia, serif;
+  --display-weight: 700;
+  --display-tracking: 0.02em;
+  --display-transform: uppercase;
+  --display-glow: none;
+  --body-weight: 400;
+
+  --radius: 0;
+  --shadow: none;
+
+  --ing-bullet: "■  ";
+}
+
+/* Body — halftone dots */
+[data-theme="newsprint"] body {
+  background: var(--bg);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 3px 3px;
+  background-attachment: fixed;
+}
+
+[data-theme="newsprint"] .frame {
+  border: none;
+  border-top: 4px double var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 253, 246, 0.5);
+  padding-top: 22px;
+}
+
+[data-theme="newsprint"] .statusbar {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 22px;
+}
+[data-theme="newsprint"] .statusbar .pwr { color: var(--accent); }
+
+/* Headlines — Oswald uppercase, big and tight */
+[data-theme="newsprint"] h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 3rem;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: var(--fg);
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 8px;
+}
+[data-theme="newsprint"] h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+[data-theme="newsprint"] h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Links — black with red underline */
+[data-theme="newsprint"] a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+[data-theme="newsprint"] a:hover { color: var(--accent); }
+
+/* Ingredient list — 2-col justified body with red squares */
+[data-theme="newsprint"] .recipe-view aside ul {
+  list-style: none;
+  padding-left: 0;
+  columns: 1;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: justify;
+}
+[data-theme="newsprint"] .recipe-view aside li {
+  margin-bottom: 6px;
+  break-inside: avoid;
+}
+[data-theme="newsprint"] .recipe-view aside li::before {
+  content: "■  ";
+  color: var(--accent);
+  font-size: 0.7em;
+  vertical-align: middle;
+}
+
+/* Steps — drop-cap on first letter */
+[data-theme="newsprint"] .recipe-view ol {
+  font-family: var(--font-body);
+  line-height: 1.55;
+}
+
+/* Marquee — STOP THE PRESSES red banner */
+[data-theme="newsprint"] .marquee {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+  color: #fffdf6;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 10px 16px;
+  border-bottom: 4px double #ffffff;
+  border-radius: 0;
+  animation: news-stamp 200ms ease-out;
+}
+[data-theme="newsprint"] .marquee::before {
+  content: "★ EXTRA ★ ";
+  margin-right: 10px;
+  font-weight: 600;
+}
+[data-theme="newsprint"] .marquee::after {
+  content: " ★ EXTRA ★";
+  margin-left: 10px;
+  font-weight: 600;
+}
+@keyframes news-stamp {
+  from { transform: translateY(-100%) rotate(-1deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+
+/* Timer dock — newspaper rule with kicker time */
+[data-theme="newsprint"] .timer-dock .timer {
+  background: var(--bg);
+  border: none;
+  border-top: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--fg);
+  border-radius: 0;
+  padding: 6px 12px;
+}
+[data-theme="newsprint"] .timer-dock .timer.done {
+  background: var(--accent);
+  color: #fffdf6;
+  border-color: var(--accent);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Command bar — CLASSIFIEDS */
+[data-theme="newsprint"] .cmdbar {
+  background: var(--bg);
+  border-top: 4px double var(--line);
+  font-family: var(--font-body);
+}
+[data-theme="newsprint"] .cmdbar::before {
+  content: "CLASSIFIEDS:";
+  margin-right: 10px;
+  color: var(--fg-dim);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-theme="newsprint"] .cmdbar input {
+  font-family: var(--font-body);
+  caret-color: var(--accent);
+}
+
+/* Tags — masthead-style boxed labels */
+[data-theme="newsprint"] .tag {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 2px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Recipe cards — newspaper article cards */
+[data-theme="newsprint"] .recipe-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px;
+}
+[data-theme="newsprint"] .recipe-card:hover {
+  border-color: var(--accent);
+}
+[data-theme="newsprint"] .recipe-card h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 6px;
+}
+[data-theme="newsprint"] .recipe-card .placeholder {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  border-style: solid;
+  border-color: var(--line);
+}
+
+/* Buttons — broadsheet rule + small caps */
+[data-theme="newsprint"] button,
+[data-theme="newsprint"] .btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 0;
+}
+[data-theme="newsprint"] button:hover,
+[data-theme="newsprint"] .btn:hover {
+  background: var(--accent);
+  color: #fffdf6;
+  border-color: var(--accent);
+}
+
+/* Inputs */
+[data-theme="newsprint"] input[type="text"],
+[data-theme="newsprint"] input[type="url"],
+[data-theme="newsprint"] input[type="number"],
+[data-theme="newsprint"] textarea,
+[data-theme="newsprint"] select {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  font-family: var(--font-body);
+  border-radius: 0;
+}

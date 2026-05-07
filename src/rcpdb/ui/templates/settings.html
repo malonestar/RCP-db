@@ -4,9 +4,61 @@
 <h1>// settings</h1>
 
 <h2>theme</h2>
-<button onclick="setTheme('green')">[ green ]</button>
-<button onclick="setTheme('amber')">[ amber ]</button>
-<button onclick="setTheme('jessie')">[ jessie mode ]</button>
+<p style="color:var(--fg-dim);font-size:0.9rem;margin-top:0">
+  click a card to switch. choice is per-device. type <code>theme &lt;name&gt;</code> in the command bar to switch from anywhere.
+</p>
+
+<div class="theme-picker">
+  <div class="theme-card" data-theme-name="crt" onclick="window.RCPDB.setTheme('crt')">
+    <div class="swatch">
+      <span style="background:#0a0e0a"></span>
+      <span style="background:#33ff66"></span>
+      <span style="background:#ffb000"></span>
+    </div>
+    <div class="name">crt</div>
+    <div class="vibe">low-life high-tech (default)</div>
+  </div>
+
+  <div class="theme-card" data-theme-name="cookbook" onclick="window.RCPDB.setTheme('cookbook')">
+    <div class="swatch">
+      <span style="background:#f5ecd9"></span>
+      <span style="background:#8a5a2b"></span>
+      <span style="background:#2c1f12"></span>
+    </div>
+    <div class="name">cookbook</div>
+    <div class="vibe">warm paper, family recipes</div>
+  </div>
+
+  <div class="theme-card" data-theme-name="synthwave" onclick="window.RCPDB.setTheme('synthwave')">
+    <div class="swatch">
+      <span style="background:#0a0612"></span>
+      <span style="background:#ff3dca"></span>
+      <span style="background:#5eff9c"></span>
+    </div>
+    <div class="name">synthwave</div>
+    <div class="vibe">overdrive, restrained</div>
+  </div>
+
+  <div class="theme-card" data-theme-name="jessie" onclick="window.RCPDB.setTheme('jessie')">
+    <div class="swatch">
+      <span style="background:#ffffff;border:1px solid #e4e4e7"></span>
+      <span style="background:#0a0a0a"></span>
+      <span style="background:#4f46e5"></span>
+    </div>
+    <div class="name">jessie</div>
+    <div class="vibe">clean, designed, no bloat</div>
+  </div>
+
+  <div class="theme-card" data-theme-name="newsprint" onclick="window.RCPDB.setTheme('newsprint')">
+    <div class="swatch">
+      <span style="background:#f5f3ec"></span>
+      <span style="background:#111"></span>
+      <span style="background:#b91c1c"></span>
+    </div>
+    <div class="name">newsprint</div>
+    <div class="vibe">editorial, broadsheet</div>
+  </div>
+</div>
 
 <h2>audio</h2>
 <label><input type="checkbox" id="mute" /> mute easter-egg sounds</label>
@@ -24,16 +76,25 @@ type <code>?</code> in the command bar to see all commands.
 </p>
 
 <script>
-function setTheme(t) {
-  document.documentElement.dataset.theme = t === "green" ? "" : t;
-  if (t === "green") localStorage.removeItem("rcpdb_theme");
-  else localStorage.setItem("rcpdb_theme", t);
-}
+  function markActive() {
+    var current = (window.RCPDB && window.RCPDB.currentTheme && window.RCPDB.currentTheme()) || "crt";
+    document.querySelectorAll(".theme-card[data-theme-name]").forEach(function (el) {
+      el.classList.toggle("is-active", el.dataset.themeName === current);
+    });
+  }
 
-const muteEl = document.getElementById("mute");
-muteEl.checked = localStorage.getItem("rcpdb_muted") === "1";
-muteEl.addEventListener("change", () => {
-  localStorage.setItem("rcpdb_muted", muteEl.checked ? "1" : "0");
-});
+  // Wait until theme-switcher.js (loaded with defer) has run.
+  if (window.RCPDB) {
+    markActive();
+  } else {
+    window.addEventListener("DOMContentLoaded", markActive);
+  }
+  window.addEventListener("rcpdb:theme-changed", markActive);
+
+  const muteEl = document.getElementById("mute");
+  muteEl.checked = localStorage.getItem("rcpdb_muted") === "1";
+  muteEl.addEventListener("change", () => {
+    localStorage.setItem("rcpdb_muted", muteEl.checked ? "1" : "0");
+  });
 </script>
 {% endblock %}

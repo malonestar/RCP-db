@@ -1,0 +1,200 @@
+/* Cookbook — warm-paper recipe-card vibe */
+
+[data-theme="cookbook"] {
+  --bg: #f5ecd9;
+  --bg-panel: rgba(255, 251, 240, 0.6);
+  --fg: #2c1f12;
+  --fg-dim: #6a5238;
+  --fg-muted: #8a7a5e;
+  --accent: #8a5a2b;
+  --accent-2: #b87333;
+  --danger: #b91c1c;
+  --line: rgba(120, 80, 40, 0.22);
+  --hairline: rgba(120, 80, 40, 0.12);
+
+  --tag-cuisine: #8a5a2b;
+  --tag-dietary: #5a7a3a;
+  --tag-allergen: #b91c1c;
+  --tag-mood: #a64ca6;
+  --tag-course: #b87333;
+  --tag-custom: #6a5238;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-mono: "Source Serif 4", Georgia, serif;
+  --font-script: "Caveat", cursive;
+  --display-weight: 800;
+  --display-tracking: -0.01em;
+  --display-glow: none;
+  --body-weight: 400;
+
+  --radius: 4px;
+  --shadow: 0 6px 18px rgba(120, 80, 40, 0.18);
+
+  --ing-bullet: "·  ";
+}
+
+/* Paper-grain background on the body */
+[data-theme="cookbook"] body {
+  background:
+    radial-gradient(at 20% 10%, rgba(180, 140, 90, 0.15), transparent 50%),
+    radial-gradient(at 80% 80%, rgba(120, 80, 40, 0.10), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-theme="cookbook"] .frame {
+  border-color: rgba(120, 80, 40, 0.35);
+  background: rgba(255, 251, 240, 0.4);
+  box-shadow: var(--shadow);
+}
+
+[data-theme="cookbook"] .statusbar {
+  font-family: var(--font-script);
+  font-size: 1.15rem;
+  color: var(--fg-dim);
+  border-bottom-style: dashed;
+}
+[data-theme="cookbook"] .statusbar .pwr { color: var(--accent); }
+
+/* Headings — Playfair, no glow, italic accent on h2 */
+[data-theme="cookbook"] h2 {
+  font-style: italic;
+  font-weight: 600;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 4px;
+}
+
+/* Ingredient list — italic serif rows */
+[data-theme="cookbook"] .recipe-view aside ul {
+  list-style: none;
+  padding-left: 0;
+}
+[data-theme="cookbook"] .recipe-view aside li {
+  font-style: italic;
+  border-bottom: 1px dashed var(--hairline);
+  padding: 6px 0;
+}
+[data-theme="cookbook"] .recipe-view aside li::before {
+  content: "·  ";
+  color: var(--accent);
+  font-weight: bold;
+}
+
+/* Marquee — pinned paper note, rotated, with sticky-tape pseudo-element */
+[data-theme="cookbook"] .marquee {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: #fffbf0;
+  color: var(--fg);
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  letter-spacing: 0;
+  text-align: center;
+  padding: 16px 28px;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow);
+  border-radius: 2px;
+  max-width: 540px;
+  animation: cookbook-pin 240ms ease-out;
+}
+[data-theme="cookbook"] .marquee::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 60px;
+  height: 16px;
+  background: rgba(220, 200, 140, 0.6);
+  border: 1px solid rgba(180, 160, 100, 0.4);
+}
+@keyframes cookbook-pin {
+  from { transform: translateX(-50%) rotate(-1.5deg) translateY(-30px); opacity: 0; }
+  to { transform: translateX(-50%) rotate(-1.5deg) translateY(0); opacity: 1; }
+}
+
+/* Timer dock — margin sticky-note */
+[data-theme="cookbook"] .timer-dock .timer {
+  background: #fff5d8;
+  border: 1px solid var(--hairline);
+  font-family: var(--font-script);
+  font-size: 1.3rem;
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  transform: rotate(-1deg);
+}
+[data-theme="cookbook"] .timer-dock .timer.done {
+  background: #ffe6c4;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Command bar — INDEX field at the foot of a recipe page */
+[data-theme="cookbook"] .cmdbar {
+  background: rgba(245, 236, 217, 0.95);
+  border-top: 2px solid var(--fg-dim);
+  font-family: var(--font-body);
+}
+[data-theme="cookbook"] .cmdbar::before {
+  content: "INDEX —";
+  margin-right: 10px;
+  color: var(--fg-dim);
+  font-family: var(--font-script);
+  font-size: 1.1rem;
+}
+[data-theme="cookbook"] .cmdbar input {
+  font-family: var(--font-body);
+  caret-color: var(--accent);
+}
+
+/* Tags — no glow, cleaner serif */
+[data-theme="cookbook"] .tag {
+  font-family: var(--font-body);
+  font-style: italic;
+  background: rgba(255, 251, 240, 0.5);
+}
+
+/* Recipe cards — book-page hover lift */
+[data-theme="cookbook"] .recipe-card {
+  background: rgba(255, 251, 240, 0.6);
+  border-color: var(--hairline);
+}
+[data-theme="cookbook"] .recipe-card:hover {
+  box-shadow: var(--shadow);
+}
+[data-theme="cookbook"] .recipe-card .placeholder {
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+}
+
+/* Buttons — bracket-stripped, serif */
+[data-theme="cookbook"] button,
+[data-theme="cookbook"] .btn {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  border-color: var(--accent);
+  color: var(--fg);
+  background: rgba(255, 251, 240, 0.4);
+}
+[data-theme="cookbook"] button:hover,
+[data-theme="cookbook"] .btn:hover {
+  background: var(--accent);
+  color: #fffbf0;
+}
+
+/* Inputs */
+[data-theme="cookbook"] input[type="text"],
+[data-theme="cookbook"] input[type="url"],
+[data-theme="cookbook"] input[type="number"],
+[data-theme="cookbook"] textarea,
+[data-theme="cookbook"] select {
+  background: rgba(255, 251, 240, 0.6);
+  border-color: var(--hairline);
+  font-family: var(--font-body);
+}
