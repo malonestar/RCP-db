@@ -252,10 +252,12 @@ p { margin: 0.6em 0; }
 @media (max-width: 800px) {
   .recipe-view { grid-template-columns: 1fr; }
 }
-.recipe-view aside {
-  position: sticky;
-  top: 24px;
-  height: fit-content;
+@media (min-width: 801px) {
+  .recipe-view aside {
+    position: sticky;
+    top: 24px;
+    height: fit-content;
+  }
 }
 .recipe-view aside ul {
   list-style: "▸  ";
