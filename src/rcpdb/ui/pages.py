@@ -241,6 +241,59 @@ def edit_form(slug: str, request: Request):
     )
 
 
+@router.get("/plan", response_class=HTMLResponse)
+def plan_index(request: Request):
+    db = request.app.state.db
+    plans = [dict(r) for r in db.execute(
+        """SELECT id, name, start_date, end_date, created_at,
+                  (SELECT COUNT(*) FROM meal_plan_recipes WHERE meal_plan_id = mp.id) AS recipe_count
+           FROM meal_plans mp WHERE locked = 1
+           ORDER BY created_at DESC LIMIT 20"""
+    ).fetchall()]
+    cuisines = [r["name"] for r in db.execute(
+        "SELECT DISTINCT name FROM tags WHERE category='cuisine' ORDER BY name"
+    ).fetchall()]
+    return request.app.state.templates.TemplateResponse(
+        request,
+        "plan_index.html",
+        {
+            "request": request, "user": _user(request),
+            "conn_label": _conn_label(request),
+            "recipe_count": _recipe_count(db),
+            "plans": plans, "cuisines": cuisines,
+        },
+    )
+
+
+@router.get("/plan/{plan_id}", response_class=HTMLResponse)
+def plan_detail(plan_id: str, request: Request):
+    db = request.app.state.db
+    plan = db.execute("SELECT * FROM meal_plans WHERE id = ?", (plan_id,)).fetchone()
+    if not plan:
+        return HTMLResponse("not found", status_code=404)
+    recipes = [dict(r) for r in db.execute(
+        """SELECT mpr.*, r.title, r.slug, r.ai_summary, r.hero_image_path,
+                  (SELECT name FROM tags t JOIN recipe_tags rt ON rt.tag_id=t.id
+                   WHERE rt.recipe_id=r.id AND t.category='cuisine' LIMIT 1) AS cuisine
+           FROM meal_plan_recipes mpr
+           JOIN recipes r ON r.id = mpr.recipe_id
+           WHERE mpr.meal_plan_id = ?
+           ORDER BY mpr.position""",
+        (plan_id,),
+    ).fetchall()]
+    shopping = json.loads(plan["shopping_list_json"]) if plan["shopping_list_json"] else None
+    return request.app.state.templates.TemplateResponse(
+        request,
+        "plan_detail.html",
+        {
+            "request": request, "user": _user(request),
+            "conn_label": _conn_label(request),
+            "recipe_count": _recipe_count(db),
+            "plan": dict(plan), "recipes": recipes, "shopping": shopping,
+        },
+    )
+
+
 @router.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
     db = request.app.state.db

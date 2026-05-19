@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import recipe_card %}
+{% block title %}{{ plan.name }} — RCPdb{% endblock %}
+{% block content %}
+<a class="btn" href="/plan">[ back to plans ]</a>
+<h1 class="page-title">{{ plan.name }}</h1>
+<p style="color:var(--fg-dim)">{{ recipes | length }} recipes — locked {{ plan.created_at[:10] }}</p>
+
+<h2 class="section">recipes</h2>
+<div class="recipe-grid">
+  {% for r in recipes %}
+    {{ recipe_card(r) }}
+  {% endfor %}
+</div>
+
+<h2 class="section">shopping list</h2>
+<div style="display:flex;gap:8px;margin-bottom:8px">
+  <button class="btn" onclick="window.print()">[ print ]</button>
+  <button class="btn" id="copy-btn">[ copy as text ]</button>
+</div>
+
+{% if shopping %}
+<div id="shopping-content">
+{% for aisle in ["produce", "dairy", "meat", "frozen", "bakery", "spices", "pantry", "other"] %}
+  {% if shopping.aisles.get(aisle) %}
+  <h3>{{ aisle }}</h3>
+  <ul class="shopping-list">
+    {% for it in shopping.aisles[aisle] %}
+      <li>
+        <input type="checkbox" id="cb-{{ aisle }}-{{ loop.index0 }}" />
+        <label for="cb-{{ aisle }}-{{ loop.index0 }}">
+          <strong>{{ it.name }}</strong>{% if it.display %} — {{ it.display }}{% endif %}
+        </label>
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endfor %}
+
+{% if shopping.staples %}
+<h3>staples (probably already have)</h3>
+<ul class="shopping-list staples">
+  {% for it in shopping.staples %}
+    <li style="color:var(--fg-dim)">
+      <input type="checkbox" id="cb-st-{{ loop.index0 }}" />
+      <label for="cb-st-{{ loop.index0 }}">{{ it.name }}{% if it.display %} — {{ it.display }}{% endif %}</label>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+</div>
+{% else %}
+<p style="color:var(--fg-dim)">no shopping list — was this plan empty?</p>
+{% endif %}
+
+<script>
+document.getElementById("copy-btn")?.addEventListener("click", () => {
+  const lines = [];
+  document.querySelectorAll("#shopping-content h3, #shopping-content li").forEach(el => {
+    if (el.tagName === "H3") lines.push("\n" + el.textContent.trim());
+    else lines.push("- " + el.textContent.trim());
+  });
+  const text = lines.join("\n").trim();
+  navigator.clipboard.writeText(text)
+    .then(() => alert("copied to clipboard"))
+    .catch(() => alert("clipboard unavailable"));
+});
+</script>
+{% endblock %}

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from rcpdb.api import health, ingest, ingest_image, recipes, search, triggers
+from rcpdb.api import health, ingest, ingest_image, plans, recipes, search, triggers
 from rcpdb.auth import AuthMiddleware
 from rcpdb.config import get_settings
 from rcpdb.db import apply_migrations, connect
@@ -48,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(ingest.router)
     app.include_router(ingest_image.router)
+    app.include_router(plans.router)
     app.include_router(recipes.router)
     app.include_router(search.router)
     app.include_router(triggers.router)

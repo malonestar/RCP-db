@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}plans — RCPdb{% endblock %}
+{% block content %}
+<h1 class="page-title">meal plans</h1>
+
+<h2 class="section">generate new draft</h2>
+<div id="draft-area">
+  <form id="gen-form" class="form-row">
+    <label>how many?</label>
+    <input type="number" name="n" value="4" min="1" max="14" style="width:60px" />
+    <label>cuisine</label>
+    <select name="cuisine">
+      <option value="">any</option>
+      {% for c in cuisines %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+    <label>max time (min)</label>
+    <input type="number" name="max_total_min" placeholder="any" style="width:80px" />
+    <label>avoid</label>
+    <input type="text" name="must_avoid" placeholder="ingredients, comma-separated" style="width:200px" />
+    <label>no allergens</label>
+    <input type="text" name="exclude_allergens" placeholder="dairy, nuts" style="width:140px" />
+    <button type="submit">[ generate ]</button>
+  </form>
+  <div id="draft-results" style="margin-top:16px"></div>
+</div>
+
+<h2 class="section" style="margin-top:32px">recent locked plans</h2>
+<ul>
+  {% for p in plans %}
+    <li>
+      <a href="/plan/{{ p.id }}">{{ p.name }}</a>
+      <span style="color:var(--fg-dim)">— {{ p.recipe_count }} recipes — {{ p.created_at[:10] }}</span>
+    </li>
+  {% else %}
+    <li style="color:var(--fg-dim)">no plans yet</li>
+  {% endfor %}
+</ul>
+
+<script>
+(() => {
+  const form = document.getElementById("gen-form");
+  const out = document.getElementById("draft-results");
+  let currentPicks = [];
+  let currentFilters = {};
+
+  function csvList(s) { return (s || "").split(",").map(x => x.trim()).filter(Boolean); }
+  function escapeHtml(s) { return (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  async function generate() {
+    const fd = new FormData(form);
+    const body = {
+      n: parseInt(fd.get("n") || "4", 10),
+      cuisines: fd.get("cuisine") ? [fd.get("cuisine")] : [],
+      courses: ["main"],
+      max_total_min: fd.get("max_total_min") ? parseInt(fd.get("max_total_min"), 10) : null,
+      must_avoid: csvList(fd.get("must_avoid")),
+      exclude_allergens: csvList(fd.get("exclude_allergens")),
+      variety: true,
+    };
+    currentFilters = body;
+    out.innerHTML = "<p style='color:var(--fg-dim)'>[ thinking… ]</p>";
+    const r = await fetch("/api/plans/generate", {
+      method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body),
+    });
+    if (!r.ok) { out.innerHTML = `<p>generate failed (${r.status})</p>`; return; }
+    const data = await r.json();
+    currentPicks = data.picks;
+    render();
+  }
+
+  function render() {
+    if (!currentPicks.length) { out.innerHTML = "<p>no candidates match those filters</p>"; return; }
+    out.innerHTML = `
+      <h3>[ DRAFT — not saved ]</h3>
+      <ol class="draft-picks">
+        ${currentPicks.map((p, i) => `
+          <li>
+            <strong>${escapeHtml(p.title)}</strong>
+            <span style="color:var(--fg-dim)">(${escapeHtml(p.cuisine || "?")} | ${escapeHtml(p.course || "?")} | ${escapeHtml(p.reason)})</span>
+            <button class="btn" data-i="${i}" data-act="swap" style="font-size:0.8rem">[ swap ]</button>
+            <a class="btn" href="/recipe/${p.slug}" style="font-size:0.8rem" target="_blank">[ view ]</a>
+          </li>
+        `).join("")}
+      </ol>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="lock-btn">[ lock plan + shopping list ]</button>
+        <button class="btn" id="regen-btn">[ regenerate all ]</button>
+      </div>
+    `;
+    out.querySelectorAll('button[data-act="swap"]').forEach(b => b.addEventListener("click", swap));
+    document.getElementById("lock-btn").addEventListener("click", lockPlan);
+    document.getElementById("regen-btn").addEventListener("click", () => generate());
+  }
+
+  async function swap(e) {
+    const idx = parseInt(e.target.dataset.i, 10);
+    const r = await fetch("/api/plans/swap", {
+      method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({
+        current_pick_ids: currentPicks.map(p => p.recipe_id),
+        index: idx,
+        filters: currentFilters,
+      }),
+    });
+    if (!r.ok) { alert("no swap available"); return; }
+    const newPick = await r.json();
+    currentPicks[idx] = newPick;
+    render();
+  }
+
+  async function lockPlan() {
+    const name = prompt("name this plan?", `Plan ${new Date().toISOString().slice(0,10)}`);
+    if (name === null) return;
+    const r = await fetch("/api/plans", {
+      method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({ name, recipe_ids: currentPicks.map(p => p.recipe_id) }),
+    });
+    const data = await r.json();
+    location.href = data.url;
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); generate(); });
+})();
+</script>
+{% endblock %}
