@@ -1,4 +1,4 @@
-"""/api/recipes — GET, PATCH, mark cooked, upload photo."""
+"""/api/recipes — GET, PATCH, DELETE, mark cooked, upload photo."""
 from __future__ import annotations
 
 import shutil
@@ -73,6 +73,21 @@ def patch_recipe(recipe_id: str, body: RecipePatch, request: Request) -> dict:
         values,
     )
     return {"updated": True, "fields": list(fields)}
+
+
+@router.delete("/{recipe_id}")
+def delete_recipe(recipe_id: str, request: Request) -> dict:
+    db = request.app.state.db
+    settings = request.app.state.settings
+    rid = _resolve_recipe_id(db, recipe_id)
+    if not rid:
+        raise HTTPException(404, "recipe not found")
+    db.execute("DELETE FROM recipes_fts WHERE recipe_id = ?", (rid,))
+    db.execute("DELETE FROM recipes WHERE id = ?", (rid,))
+    img_dir: Path = settings.images_dir / rid
+    if img_dir.exists():
+        shutil.rmtree(img_dir)
+    return {"deleted": True, "recipe_id": rid}
 
 
 @router.post("/{recipe_id}/cooked")

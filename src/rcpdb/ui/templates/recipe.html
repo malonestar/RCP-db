@@ -17,6 +17,13 @@
   {% if r.source_url %}
   <a class="btn" href="{{ r.source_url }}" target="_blank" rel="noopener">[ source ]</a>
   {% endif %}
+  <button class="btn"
+          hx-delete="/api/recipes/{{ r.id }}"
+          hx-confirm="Really delete '{{ r.title }}'? This cannot be undone."
+          hx-swap="none"
+          hx-on::after-request="if(event.detail.successful) window.location.href='/browse'">
+    [ delete ]
+  </button>
 </div>
 
 <h1>{{ r.title }}</h1>
@@ -38,7 +45,7 @@
   {% if r.cook_min %}· cook {{ r.cook_min }}m {% endif %}
   {% if r.total_min %}· total {{ r.total_min }}m {% endif %}
   {% if r.servings %}· serves {{ r.servings }}{% endif %}
-  {% if r.times_made and r.times_made > 0 %}· cooked {{ r.times_made }}× {% endif %}
+  {% if r.times_made and r.times_made > 0 %}· cooked {{ r.times_made }}×{% if r.last_made_at %} · last <time class="rel-time" datetime="{{ r.last_made_at }}" title="{{ r.last_made_at[:19] }}Z">{{ r.last_made_at[:10] }}</time>{% endif %} {% endif %}
   {% if r.source_name or r.source_domain %}· source: {{ r.source_name or r.source_domain }}{% endif %}
   {% if r.favorite %}· ★ kyle{% endif %}
   {% if r.jessie_favorite %}· ★ jessie{% endif %}
@@ -99,5 +106,26 @@
     </div>
   {% endfor %}
 </div>
+
+<script>
+(function() {
+  if (typeof Intl === 'undefined' || !Intl.RelativeTimeFormat) return;
+  const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  document.querySelectorAll('time.rel-time').forEach(el => {
+    if (!el.dateTime) return;
+    const d = new Date(el.dateTime);
+    if (isNaN(d.getTime())) return;
+    const diffSec = (Date.now() - d.getTime()) / 1000;
+    let value, unit;
+    if (diffSec < 60) { value = -Math.floor(diffSec); unit = 'second'; }
+    else if (diffSec < 3600) { value = -Math.floor(diffSec / 60); unit = 'minute'; }
+    else if (diffSec < 86400) { value = -Math.floor(diffSec / 3600); unit = 'hour'; }
+    else if (diffSec < 86400 * 30) { value = -Math.floor(diffSec / 86400); unit = 'day'; }
+    else if (diffSec < 86400 * 365) { value = -Math.floor(diffSec / 86400 / 30); unit = 'month'; }
+    else { value = -Math.floor(diffSec / 86400 / 365); unit = 'year'; }
+    el.textContent = formatter.format(value, unit);
+  });
+})();
+</script>
 
 {% endblock %}
