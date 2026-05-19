@@ -19,6 +19,17 @@
     <input type="text" name="must_avoid" placeholder="ingredients, comma-separated" style="width:200px" />
     <label>no allergens</label>
     <input type="text" name="exclude_allergens" placeholder="dairy, nuts" style="width:140px" />
+    <label style="white-space:nowrap">
+      <input type="checkbox" name="deprioritize_recent" checked />
+      deprioritize recently cooked
+    </label>
+    <label style="white-space:nowrap">
+      <input type="checkbox" name="exclude_recent_enabled" id="exclude_recent_enabled" />
+      exclude last
+      <input type="number" name="exclude_recent_days" id="exclude_recent_days"
+             value="7" min="1" max="365" style="width:60px" disabled />
+      days
+    </label>
     <button type="submit">[ generate ]</button>
   </form>
   <div id="draft-results" style="margin-top:16px"></div>
@@ -56,6 +67,9 @@
       must_avoid: csvList(fd.get("must_avoid")),
       exclude_allergens: csvList(fd.get("exclude_allergens")),
       variety: true,
+      deprioritize_recent: !!fd.get("deprioritize_recent"),
+      exclude_recent_days: fd.get("exclude_recent_enabled")
+        ? parseInt(fd.get("exclude_recent_days") || "0", 10) : 0,
     };
     currentFilters = body;
     out.innerHTML = "<p style='color:var(--fg-dim)'>[ thinking… ]</p>";
@@ -120,6 +134,10 @@
   }
 
   form.addEventListener("submit", (e) => { e.preventDefault(); generate(); });
+
+  const excCb = document.getElementById("exclude_recent_enabled");
+  const excIn = document.getElementById("exclude_recent_days");
+  excCb.addEventListener("change", () => { excIn.disabled = !excCb.checked; });
 })();
 </script>
 {% endblock %}

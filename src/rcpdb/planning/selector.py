@@ -17,6 +17,12 @@ class SelectionFilters:
     dietary: list[str] = field(default_factory=list)
     variety: bool = True
     recent_plan_history: int = 4
+    # When True (default), score boosts "never made" and "made long ago" and
+    # penalises "made within 14d". Turn off for pure ranking by favorites/variety.
+    deprioritize_recent: bool = True
+    # When > 0, filter out any recipe with last_made_at within this many days.
+    # Hard cutoff, not a score nudge.
+    exclude_recent_days: int = 0
 
 
 @dataclass(slots=True)
@@ -46,14 +52,16 @@ def _days_since(iso: str | None) -> int | None:
     return (datetime.now(timezone.utc) - dt).days
 
 
-def _score_recipe(row, recent_plan_recipe_ids: set[str], n: int) -> tuple[int, str]:
+def _score_recipe(
+    row, recent_plan_recipe_ids: set[str], n: int, deprioritize_recent: bool = True,
+) -> tuple[int, str]:
     score = 0
     reasons: list[str] = []
-    if row["times_made"] == 0:
+    if deprioritize_recent and row["times_made"] == 0:
         score += 10
         reasons.append("new!")
     days = _days_since(row["last_made_at"])
-    if days is not None:
+    if deprioritize_recent and days is not None:
         if days > 60:
             score += 5
             reasons.append(f"haven't made in {days}d")
@@ -93,6 +101,13 @@ def _candidate_query(db: sqlite3.Connection, filters: SelectionFilters) -> list:
     if filters.max_total_min:
         wheres.append("(r.total_min IS NULL OR r.total_min <= ?)")
         params.append(filters.max_total_min)
+
+    if filters.exclude_recent_days and filters.exclude_recent_days > 0:
+        wheres.append(
+            "(r.last_made_at IS NULL "
+            "OR julianday('now') - julianday(r.last_made_at) > ?)"
+        )
+        params.append(filters.exclude_recent_days)
 
     if filters.exclude_allergens:
         for a in filters.exclude_allergens:
@@ -176,7 +191,7 @@ def generate_draft(
 
     scored: list[tuple[int, str, dict]] = []
     for row in candidates:
-        score, reason = _score_recipe(row, recent, n)
+        score, reason = _score_recipe(row, recent, n, filters.deprioritize_recent)
         scored.append((score, reason, dict(row)))
     scored.sort(key=lambda x: x[0], reverse=True)
 
@@ -229,6 +244,8 @@ def swap_pick(
         must_avoid=filters.must_avoid,
         variety=False,
         recent_plan_history=filters.recent_plan_history,
+        deprioritize_recent=filters.deprioritize_recent,
+        exclude_recent_days=filters.exclude_recent_days,
     )
     candidates = _candidate_query(db, f)
     recent = _recent_plan_recipe_ids(db, f.recent_plan_history)
@@ -236,7 +253,10 @@ def swap_pick(
     for row in candidates:
         if row["id"] in current_pick_ids:
             continue
-        score, reason = _score_recipe(row, recent, n=len(current_pick_ids))
+        score, reason = _score_recipe(
+            row, recent, n=len(current_pick_ids),
+            deprioritize_recent=filters.deprioritize_recent,
+        )
         scored.append((score, reason, dict(row)))
     if not scored:
         return None

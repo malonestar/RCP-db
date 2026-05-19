@@ -26,6 +26,11 @@ class GenerateBody(BaseModel):
     exclude_allergens: list[str] = []
     dietary: list[str] = []
     variety: bool = True
+    # Score boost for never-made / >60d / penalty for <14d. On by default
+    # (matches prior implicit behaviour). Off = ignore recency in scoring.
+    deprioritize_recent: bool = True
+    # Hard cutoff: exclude recipes cooked within the last N days. 0 = off.
+    exclude_recent_days: int = 0
 
 
 class SwapBody(BaseModel):
@@ -48,6 +53,8 @@ def _filters_from_body(b: GenerateBody) -> SelectionFilters:
         cuisines=b.cuisines, courses=b.courses, max_total_min=b.max_total_min,
         must_include=b.must_include, must_avoid=b.must_avoid,
         exclude_allergens=b.exclude_allergens, dietary=b.dietary, variety=b.variety,
+        deprioritize_recent=b.deprioritize_recent,
+        exclude_recent_days=b.exclude_recent_days,
     )
 
 
